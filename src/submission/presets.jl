@@ -21,6 +21,32 @@ setup_mpi_compute_canada() =
 
 
 """
+$TYPEDSIGNATURES
+
+Configure Pigeons for a Slurm cluster created by AWS ParallelCluster.
+
+AWS ParallelCluster places an EFA-enabled Open MPI installation on `PATH`, so
+no environment module is required. The optional `partition` should match the
+name of the ParallelCluster Slurm queue. Additional scheduler directives can be
+provided with `add_to_submission`.
+Use `library_name` to override automatic discovery of the Open MPI library.
+"""
+setup_mpi_aws_parallelcluster(; args...) = setup_mpi(_aws_parallelcluster_mpi_settings(; args...))
+
+function _aws_parallelcluster_mpi_settings(;
+        partition::Union{Nothing, String} = nothing,
+        add_to_submission::Vector{String} = String[],
+        library_name::Union{Nothing, String} = find_libmpi_from_mpiexec())
+    partition_directive = isnothing(partition) ? String[] : ["#SBATCH --partition=$partition"]
+    MPISettings(
+        submission_system = :slurm,
+        add_to_submission = [partition_directive; add_to_submission],
+        environment_modules = String[],
+        library_name = library_name)
+end
+
+
+"""
 $SIGNATURES 
 
 UBC Sockeye cluster. 

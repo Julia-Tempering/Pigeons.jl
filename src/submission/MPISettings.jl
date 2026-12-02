@@ -101,22 +101,16 @@ The setting are permanently saved.
 See [`MPISettings`](@ref).
 """
 function setup_mpi(settings::MPISettings)
-    folder = mpi_settings_folder()
-
-    # create invisible file in home
-    mkpath(folder)
-    serialize("$folder/settings.jls", settings)
-
-    # create module file
-    write("$folder/modules.sh", modules_string(settings))
-
-    # call MPIPrerences
+    # Check MPI before replacing any existing submission settings.
     if settings.library_name === nothing 
         _use_system_binary()
     else
         _use_system_binary(library_names = [settings.library_name])
     end
 
+    folder = mkpath(mpi_settings_folder())
+    serialize("$folder/settings.jls", settings)
+    write("$folder/modules.sh", modules_string(settings))
     touch("$folder/complete") # signals success
 
     return nothing
@@ -132,11 +126,11 @@ function _use_system_binary(; args...)
     catch e 
         # we need to do this because the way MPIPreferences signal you have to restart is via 
         # error("You will need to restart Julia for the changes to take effect")
-        if e.msg == "You will need to restart Julia for the changes to take effect"
+        if e isa ErrorException && e.msg == "You will need to restart Julia for the changes to take effect"
             # nothing to do, MPI submissions are in separate processes so there is
             # no need to ask the restart Julia
         else
-            showerror(stderr, e)
+            rethrow()
         end
     end
 end
@@ -150,9 +144,10 @@ function find_libmpi_from_mpiexec()
     if mpiexec_path === nothing
         error("mpiexec not found in PATH")
     end
-    result = replace(mpiexec_path, "bin/mpiexec" => "lib/libmpi")
-    if !isfile(result * ".so")
-        error("libmpi not found at: $result")
+    prefix = dirname(dirname(realpath(mpiexec_path)))
+    for libdir in ("lib", "lib64")
+        library = joinpath(prefix, libdir, "libmpi")
+        isfile(library * ".so") && return library
     end
-    return result
+    error("libmpi.so not found in lib or lib64 under $prefix")
 end

@@ -48,8 +48,18 @@ $FIELDS
     """
     mpiexec_args::Cmd = ``
 
+    """
+    Scheduler directives to add for this job. For example, on Slurm,
+    `["#SBATCH --nodes=2", "#SBATCH --ntasks-per-node=1"]` forces a
+    two-process smoke test to use two distinct nodes.
+    """
+    add_to_submission::Vector{String} = String[]
+
 
 end
+
+MPIProcesses(n_threads, walltime, n_mpi_processes, memory, dependencies, mpiexec_args) =
+    MPIProcesses(n_threads, walltime, n_mpi_processes, memory, dependencies, mpiexec_args, String[])
 
 """
 $TYPEDSIGNATURES
@@ -74,23 +84,23 @@ function pigeons(pt_arguments, mpi_submission::MPIProcesses)
     cmd = mpi_submission_cmd(exec_folder, mpi_submission, julia_cmd)
     submission_output = read(cmd, String)
     println(submission_output)
-    info_folder = mkpath("$exec_folder/info")
-    write("$info_folder/submission_output.txt", submission_output)
+    write("$exec_folder/info/submission_output.txt", submission_output)
     return Result{PT}(exec_folder)
 end
 
 function mpi_submission_cmd(exec_folder, mpi_submission::MPIProcesses, julia_cmd) 
-    r = rosetta()
-    submission_script = mpi_submission_script(exec_folder, mpi_submission, julia_cmd)
+    mpi_settings = load_mpi_settings()
+    r = rosetta(mpi_settings)
+    submission_script = mpi_submission_script(exec_folder, mpi_submission, julia_cmd, mpi_settings)
     return `$(r.submit) $submission_script`
 end
 
-function mpi_submission_script(exec_folder, mpi_submission::MPIProcesses, julia_cmd)
-    info_folder = "$exec_folder/info"
+function mpi_submission_script(exec_folder, mpi_submission::MPIProcesses, julia_cmd,
+        mpi_settings = load_mpi_settings())
+    info_folder = mkpath("$exec_folder/info")
     julia_cmd_str = cmd_to_string(julia_cmd)
-    mpi_settings = load_mpi_settings()
-    add_to_submission = join(mpi_settings.add_to_submission, "\n")
-    r = rosetta()
+    add_to_submission = join([mpi_settings.add_to_submission; mpi_submission.add_to_submission], "\n")
+    r = rosetta(mpi_settings)
     resource_str = resource_string(mpi_submission, mpi_settings.submission_system)
     exec_str = "$(mpi_settings.mpiexec)  $(cmd_to_string(mpi_submission.mpiexec_args))"
     
@@ -245,7 +255,4 @@ function resource_string(m::MPIProcesses, ::Val{:lsf})
     """
 end
 
-function rosetta() 
-    mpi_settings = load_mpi_settings()
-    return _rosetta[mpi_settings.submission_system] 
-end
+rosetta(mpi_settings = load_mpi_settings()) = _rosetta[mpi_settings.submission_system]
