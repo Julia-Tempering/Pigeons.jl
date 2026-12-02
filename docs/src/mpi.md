@@ -291,6 +291,17 @@ For example, on most Digital Research Alliance of Canada HPC clusters (formerly 
 Pigeons.setup_mpi_compute_canada()
 ```
 
+For a Slurm cluster created with AWS ParallelCluster, use:
+
+```
+Pigeons.setup_mpi_aws_parallelcluster(partition = "pigeons")
+```
+
+This configures Pigeons to use the EFA-enabled Open MPI installation provided by
+AWS ParallelCluster. EFA itself is enabled in the cluster configuration rather
+than by Pigeons. A complete two-node configuration and smoke test are available
+in [`examples/aws-parallelcluster`](https://github.com/Julia-Tempering/Pigeons.jl/tree/main/examples/aws-parallelcluster).
+
 #### Calling [`setup_mpi()`](@ref)
 
 If a preset is not available, manual configuration can be done using 

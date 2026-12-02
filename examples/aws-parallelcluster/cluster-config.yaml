@@ -1,0 +1,39 @@
+# Replace the three bracketed values before running `pcluster create-cluster`.
+# This small configuration is intended for validation. Increase MaxCount only
+# after the two-node smoke test passes and the account quota is raised.
+Region: us-east-2
+Image:
+  Os: alinux2023
+HeadNode:
+  InstanceType: t3.small
+  SharedStorageType: Efs
+  Networking:
+    SubnetId: "<PUBLIC_SUBNET_ID>"
+  Ssh:
+    KeyName: "<EC2_KEY_PAIR_NAME>"
+  LocalStorage:
+    RootVolume:
+      Size: 40
+      VolumeType: gp3
+      Encrypted: true
+Scheduling:
+  Scheduler: slurm
+  SlurmSettings:
+    ScaledownIdletime: 5
+    EnableMemoryBasedScheduling: true
+  SlurmQueues:
+    - Name: pigeons
+      CapacityType: ONDEMAND
+      ComputeResources:
+        - Name: hpc6a
+          InstanceType: hpc6a.48xlarge
+          MinCount: 0
+          MaxCount: 2
+          Efa:
+            Enabled: true
+      Networking:
+        SubnetIds:
+          - "<PRIVATE_SUBNET_ID>"
+        AssignPublicIp: false
+        PlacementGroup:
+          Enabled: true
