@@ -311,5 +311,5 @@ function adapt_explorer(h::LazySliceSampler, reduced_recorders, current_pt, new_
         end
         isempty(tuned) || (widths[key] = (heights, tuned))
     end
-    return LazySliceSampler(h.w, h.n_passes, widths)
+    return LazySliceSampler(h.w, h.n_passes, h.max_iter, widths)
 end

@@ -9,7 +9,7 @@ import Pigeons: LazySliceSampler, Replica
     calls = Ref(0)
     bounded(x) = (calls[] += 1; abs(x[1]) <= 8 ? 0.0 : -Inf)
     tracker = Pigeons.SliceBoundsTrackingEvaluator(pointer, bounded, state, -1.0, [0.0, 0.0], Float64[])
-    _, _, lp_L, lp_R, cache = Pigeons.slice_double!(tracker, replica, 0.0, h.w)
+    _, _, lp_L, lp_R, cache = Pigeons.slice_double!(tracker, replica, 0.0, h.w, h.max_iter)
     @test calls[] <= length(cache) + 2
     @test cache isa Vector{Float64}
     @test lp_L == lp_R == -Inf
@@ -17,7 +17,7 @@ import Pigeons: LazySliceSampler, Replica
     calls[] = 0
     outside(x) = (calls[] += 1; -Inf)
     tracker = Pigeons.SliceBoundsTrackingEvaluator(pointer, outside, state, -1.0, [0.0, 0.0], Float64[])
-    _, _, lp_L, lp_R, cache = Pigeons.slice_double!(tracker, replica, 0.0, 1.0)
+    _, _, lp_L, lp_R, cache = Pigeons.slice_double!(tracker, replica, 0.0, 1.0, h.max_iter)
     @test lp_L == lp_R == -Inf
     @test isempty(cache)
     @test calls[] == 2
@@ -30,7 +30,7 @@ import Pigeons: LazySliceSampler, Replica
         state[1] = x
         z = logp(state) - randexp(rng)
         tracker = Pigeons.SliceBoundsTrackingEvaluator(pointer, logp, state, z, [x, x], Float64[])
-        L, R, lp_L, lp_R, cache = Pigeons.slice_double!(tracker, replica, x, h.w)
+        L, R, lp_L, lp_R, cache = Pigeons.slice_double!(tracker, replica, x, h.w, h.max_iter)
         for _ in 1:5
             proposal = Pigeons.draw_new_position(L, R, rng)
             state[1] = proposal
