@@ -1,5 +1,5 @@
 """
-    LazySliceSampler(; w = 1.0, n_passes = 3)
+    LazySliceSampler(; w = 1.0, n_passes = 3, max_iter = 200)
 
 Based on Campbell (2026) "Optimal slice-adaptive tuning of hybrid slice sampling."
 [Campbell, 2026](https://arxiv.org/abs/2609.08172)
