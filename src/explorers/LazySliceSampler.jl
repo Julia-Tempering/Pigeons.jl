@@ -9,7 +9,8 @@ tuned separately for each chain and continuous coordinate as a function of
 the log slice height, using the one-shot quantile rule from
 [Campbell, 2026](https://arxiv.org/abs/2609.08172). `w` is the initial
 width (and the fixed width for integer coordinates); `n_passes` is the
-number of coordinate sweeps per kernel iteration. 
+number of coordinate sweeps per kernel iteration; `max_iter` is the 
+maximum number of doubling and shrinkage steps before raising an error.
 Adaptation is based on iterations from the preceding round.
 
 Fields:
@@ -19,6 +20,7 @@ $FIELDS
 @kwdef struct LazySliceSampler
     w::Float64 = 1.0
     n_passes::Int = 3
+    max_iter::Int = 200
     widths::Dict{Tuple{Int,Int}, Tuple{Vector{Float64},Vector{Float64}}} =
         Dict{Tuple{Int,Int}, Tuple{Vector{Float64},Vector{Float64}}}()
 end
@@ -121,9 +123,9 @@ function slice_coord!(h::LazySliceSampler, replica, pointer, log_potential, cach
     w = get_w(h, key, z)
 	t = SliceBoundsTrackingEvaluator(pointer, log_potential, replica.state, z, [float(x), float(x)], Float64[])
 	# find the approximate slice interval with lazy caching
-    L, R, lp_L, lp_R, cache = slice_double!(t, replica, x, w)
+    L, R, lp_L, lp_R, cache = slice_double!(t, replica, x, w, h.max_iter)
     # shrinkage procedure with lazy caching
-    new_x, new_lp = slice_shrink!(t, replica, x, cached_lp, L, R, lp_L, lp_R, cache)
+    new_x, new_lp = slice_shrink!(t, replica, x, cached_lp, L, R, lp_L, lp_R, cache, h.max_iter)
     # the slicer iteration is now done; just tracking for tuning left
 	# compute the outer slice bounds
 	inner_left = t.inside[1]
@@ -159,12 +161,14 @@ function init_slice_endpoints(current::T, width, rng) where {T<:Integer}
     return (L, R)
 end
 
-function slice_double!(t::SliceBoundsTrackingEvaluator, replica, x, w)
+function slice_double!(t::SliceBoundsTrackingEvaluator, replica, x, w, max_iter)
     rng = replica.rng
     L, R = init_slice_endpoints(x, w, rng)
     lp_L = lp_R = NaN
     cache = Float64[]
-    while true
+    itr = 0
+    while itr < max_iter
+    	itr += 1
         expand_left = (rand(rng) <= 0.5)
         if isnan(lp_L) && isnan(lp_R)
     		@record_if_requested!(replica.recorders, :explorer_n_steps, (replica.chain, 1))
@@ -195,14 +199,17 @@ function slice_double!(t::SliceBoundsTrackingEvaluator, replica, x, w)
             lp_R = NaN
         end
     end
+    error("LazySliceSampler took more than $max_iter doubling iterations. This can indicate an incorrectly specified target logprob function, a variable that has been encoded as the wrong type, or an extremely small initial window size")
 end
 
 draw_new_posn(L, R, rng) = L + rand(rng) * (R-L)
 draw_new_posn(L::Integer, R::Integer, rng) = rand(rng, L:R)
 
-function slice_shrink!(t::SliceBoundsTrackingEvaluator, replica, x, cached_lp, L, R, lp_L, lp_R, cache)
+function slice_shrink!(t::SliceBoundsTrackingEvaluator, replica, x, cached_lp, L, R, lp_L, lp_R, cache, max_iter)
     curL, curR = L, R
-    while true
+    itr = 0
+    while itr < max_iter
+    	itr += 1
         proposal = draw_new_posn(curL, curR, replica.rng)
     	@record_if_requested!(replica.recorders, :explorer_n_steps, (replica.chain, 1))
         lp = tracked_slice_eval!(t, proposal)
@@ -215,6 +222,7 @@ function slice_shrink!(t::SliceBoundsTrackingEvaluator, replica, x, cached_lp, L
             curR = proposal
         end
     end
+    error("LazySliceSampler took more than $max_iter shrinkage iterations. This can indicate an incorrectly specified target logprob function, a variable that has been encoded as the wrong type, or an extremely large initial window size")
 end
 
 function slice_accept!(t::SliceBoundsTrackingEvaluator, replica, x, proposal, L, R, lp_L, lp_R, cache)
