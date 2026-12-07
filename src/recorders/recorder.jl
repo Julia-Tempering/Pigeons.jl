@@ -69,11 +69,11 @@ Average MH swap acceptance probabilities for explorers.
 explorer_mh_prs(pt) = recorder_values(pt, :explorer_acceptance_pr)
 
 """ 
-Number of steps used by explorers.
+Number of logprob OR (logprob+gradient) evaluations used by explorers.
 """
-@provides recorder explorer_n_steps() = GroupBy(Int, Sum())
+@provides recorder explorer_n_logprobs() = GroupBy(Int, Sum())
 
-explorer_n_steps(pt) = recorder_values(pt, :explorer_n_steps)
+explorer_n_logprobs(pt) = recorder_values(pt, :explorer_n_logprobs)
 
 """ 
 Full index process stored in memory. 
