@@ -5,7 +5,7 @@ include("supporting/mpi_test_utils.jl")
     n_mpis = set_n_mpis_to_one_on_windows(2)
     record = [swap_acceptance_pr, index_process, log_sum_ratio, round_trip, energy_ac1]
     targets = Any[toy_mvn_target(1)]
-    is_windows_in_CI() || push!(targets, toy_stan_target(1; make_args = ["STAN_THREADS=true"]))
+    is_windows_in_CI() || push!(targets, toy_stan_target(1))
     results = String[] # stores exec folders for afterwards testing `compare_checkpoints`
 
     @testset "Julia+Stan targets * multiple explorers" begin

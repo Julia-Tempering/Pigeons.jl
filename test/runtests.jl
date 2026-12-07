@@ -8,4 +8,4 @@ project_root_dir = dirname(test_dir)
 @assert pathof(Pigeons) == joinpath(project_root_dir, "src", "Pigeons.jl")
 
 # load all files starting with "test_"
-include("test_parallelism_invariance.jl")
+include("test_parallelism_timing.jl")

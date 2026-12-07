@@ -5,12 +5,7 @@ The `stan_file` argument can be a path to the file with a `.stan` suffix.
 The `data` argument can be a path with a file with `.json` suffix or the json string itself.
 See `BridgeStan` for details.
 """
-function Pigeons.StanLogPotential(stan_file, data, extra_information = nothing; recompile = true, make_args = stan_threads_options())
-    # After the first call to `BridgeStan.StanModel`, the `.stan` file is compiled into a `.so` file and the `stan_file` argument is replaced with the path to that file. This ensures that subsequent calls to `BridgeStan.StanModel` do not recompile the model and cause issues in multithreaded environments.
-    if !recompile
-        stan_file = replace(stan_file, ".stan" => "_model.so")        
-    end
-    
+function Pigeons.StanLogPotential(stan_file, data, extra_information = nothing; make_args = stan_threads_options())    
     model = BridgeStan.StanModel(stan_file, data; make_args)
     result = StanLogPotential(
         model,
@@ -49,9 +44,11 @@ end
 
 function Serialization.deserialize(s::AbstractSerializer, type::Type{StanLogPotential{M, S, D, E}}) where {M, S, D, E}
     stan_file = Serialization.deserialize(s)
+    # stan_file used in deserialization already have precompiled .so file so we set the file path to the .so file to prevent race condition mentioned in https://github.com/Julia-Tempering/Pigeons.jl/pull/462
+    stan_file = replace(stan_file, ".stan" => "_model.so")        
     immutable = Serialization.deserialize(s)
     extra = Serialization.deserialize(s)
-    return StanLogPotential(stan_file, immutable.data, extra; recompile=false)
+    return StanLogPotential(stan_file, immutable.data, extra)
 end
 
 
