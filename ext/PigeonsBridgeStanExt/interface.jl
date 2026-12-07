@@ -5,8 +5,8 @@ The `stan_file` argument can be a path to the file with a `.stan` suffix.
 The `data` argument can be a path with a file with `.json` suffix or the json string itself.
 See `BridgeStan` for details.
 """
-function Pigeons.StanLogPotential(stan_file, data, extra_information = nothing; make_args = stan_threads_options())    
-    model = BridgeStan.StanModel(stan_file, data; make_args)
+function Pigeons.StanLogPotential(stan_file, data, extra_information = nothing)
+    model = BridgeStan.StanModel(stan_file, data; make_args = stan_threads_options())
     result = StanLogPotential(
         model,
         stan_file,
@@ -22,15 +22,8 @@ Base.show(io::IO, slp::StanLogPotential) =
     print(io, "StanLogPotential($(name(slp.model)))")
 
 function stan_threads_options()
-    if Threads.nthreads() > 1
-        # @warn """
-        #       At the moment, for StanLogPotential please use a single thread
-        #       (but several MPI processes can still be used).""" maxlog=1
-        # # return ["STAN_THREADS=true"] # not so simple?..  see https://github.com/Julia-Tempering/Pigeons.jl/issues/92
-        return ["STAN_THREADS=true"]
-    else
-        return Vector{String}()
-    end    
+    # Always create thread friendly .so file to avoid the segfault error mentioned in https://github.com/Julia-Tempering/Pigeons.jl/pull/462
+    return ["STAN_THREADS=true","TBB_LIBRARIES=tbb"]
 end
 
 function Serialization.serialize(s::AbstractSerializer, instance::StanLogPotential{M, S, D, E}) where {M, S, D, E}

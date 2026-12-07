@@ -16,7 +16,7 @@ include("supporting/mpi_test_utils.jl")
             AutoMALA(preconditioner=Pigeons.MixDiagonalPreconditioner(0,0), base_n_refresh=1), # turn off zero-one inflation
             AutoMALA(preconditioner=Pigeons.DiagonalPreconditioner(), base_n_refresh=1)
         )
-        for explorer in [AutoMALA(), SliceSampler(), Compose(SliceSampler(), AutoMALA()), mixed_AM]
+        for explorer in [SliceSampler(), AutoMALA(), Compose(SliceSampler(), AutoMALA()), mixed_AM]
             for target in targets
                 @show explorer, target
                 @show is_stan = target isa Pigeons.StanLogPotential
@@ -42,6 +42,46 @@ include("supporting/mpi_test_utils.jl")
                 push!(results, r.exec_folder)
                 @test true # lets us count the number of tests passed
             end
+        end
+    end
+
+    @testset "Turing targets" begin
+        for model in [flip_model_unidentifiable(), flip_mixture()]
+            r = pigeons(;
+                target = TuringLogPotential(model),
+                n_rounds = 4,
+                n_chains = 4,
+                checked_round = 3,
+                multithreaded = true,
+                record,
+                checkpoint = true,
+                on = ChildProcess(
+                    dependencies=[Distributions, DynamicPPL, DifferentiationInterface, LinearAlgebra, joinpath(@__DIR__, "supporting/turing_models.jl")],
+                        n_local_mpi_processes = n_mpis,
+                        n_threads = 2,
+                        mpiexec_args = extra_mpi_args()))
+            push!(results, r.exec_folder)
+            @test true
+        end
+    end
+
+    @testset "Blang targets" begin
+        if !Sys.iswindows() # JNI crashes on windows; see commit right after c016f59c84645346692f720854b7531743c728bf
+            Pigeons.setup_blang("blangDemos")
+            r = pigeons(;
+                target = Pigeons.blang_ising(),
+                n_rounds = 10,
+                n_chains = 4,
+                checked_round = 3,
+                record,
+                multithreaded = true,
+                checkpoint = true,
+                on = ChildProcess(
+                        n_local_mpi_processes = n_mpis,
+                        n_threads = 2,
+                        mpiexec_args = extra_mpi_args()))
+            push!(results, r.exec_folder)
+            @test true
         end
     end
     
