@@ -50,7 +50,7 @@ end
 function slice_sample!(h::LazySliceSampler, state::AbstractVector, log_potential, cached_lp, replica, offset=0)
 	# if the logprob is cached, use it; otherwise recompute it
 	if cached_lp == -Inf
-    	@record_if_requested!(replica.recorders, :explorer_n_steps, (replica.chain, 1))
+    	@record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
         cached_lp = log_potential(replica.state)
     end
 	isfinite(cached_lp) || error("LazySliceSampler requires a finite initial log density, got $cached_lp")
@@ -67,7 +67,7 @@ end
 function slice_coord!(h::LazySliceSampler, replica, pointer, log_potential, cached_lp, coordinate_index, ::Type{Bool})
     state = replica.state
     rng = replica.rng
-    @record_if_requested!(replica.recorders, :explorer_n_steps, (replica.chain, 1))
+    @record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
     if pointer[]                    # currently true => already have lp1
         lp1 = cached_lp
         pointer[] = false
@@ -171,7 +171,7 @@ function slice_double!(t::SliceBoundsTrackingEvaluator, replica, x, w, max_iter)
     	itr += 1
         expand_left = (rand(rng) <= 0.5)
         if isnan(lp_L) && isnan(lp_R)
-    		@record_if_requested!(replica.recorders, :explorer_n_steps, (replica.chain, 1))
+    		@record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
             if expand_left
                 lp_R = tracked_slice_eval!(t, R)
             else
@@ -179,11 +179,11 @@ function slice_double!(t::SliceBoundsTrackingEvaluator, replica, x, w, max_iter)
             end
         end
 		if lp_L < t.z && isnan(lp_R)
-    		@record_if_requested!(replica.recorders, :explorer_n_steps, (replica.chain, 1))
+    		@record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
             lp_R = tracked_slice_eval!(t, R)
         end
         if lp_R < t.z && isnan(lp_L)
-    		@record_if_requested!(replica.recorders, :explorer_n_steps, (replica.chain, 1))
+    		@record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
             lp_L = tracked_slice_eval!(t, L)
         end
         if lp_L < t.z && lp_R < t.z
@@ -211,7 +211,7 @@ function slice_shrink!(t::SliceBoundsTrackingEvaluator, replica, x, cached_lp, L
     while itr < max_iter
     	itr += 1
         proposal = draw_new_posn(curL, curR, replica.rng)
-    	@record_if_requested!(replica.recorders, :explorer_n_steps, (replica.chain, 1))
+    	@record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
         lp = tracked_slice_eval!(t, proposal)
         if lp >= t.z && slice_accept!(t, replica, x, proposal, L, R, lp_L, lp_R, cache)
             return proposal, lp
@@ -246,7 +246,7 @@ function slice_accept!(t::SliceBoundsTrackingEvaluator, replica, x, proposal, L,
         # in the event that only one is known, the below will always cost 1 eval
         # in the event that both are unknown, it evaluates the edge that didn't move first
         if isnan(lp_L) && isnan(lp_R)
-    		@record_if_requested!(replica.recorders, :explorer_n_steps, (replica.chain, 1))
+    		@record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
             if proposal < midpoint
                 lp_L = tracked_slice_eval!(t, L)
             else
@@ -254,11 +254,11 @@ function slice_accept!(t::SliceBoundsTrackingEvaluator, replica, x, proposal, L,
             end
         end
         if lp_L < t.z && isnan(lp_R)
-    		@record_if_requested!(replica.recorders, :explorer_n_steps, (replica.chain, 1))
+    		@record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
             lp_R = tracked_slice_eval!(t, R)
         end
         if lp_R < t.z && isnan(lp_L)
-    		@record_if_requested!(replica.recorders, :explorer_n_steps, (replica.chain, 1))
+    		@record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
             lp_L = tracked_slice_eval!(t, L)
         end
         if lp_L < t.z && lp_R < t.z
@@ -285,7 +285,7 @@ function Base.merge(a::LazySliceWidthRecorder, b::LazySliceWidthRecorder)
     return LazySliceWidthRecorder(result)
 end
 
-explorer_recorder_builders(::LazySliceSampler) = [explorer_acceptance_pr, explorer_n_steps, slice_bounds]
+explorer_recorder_builders(::LazySliceSampler) = [explorer_acceptance_pr, explorer_n_logprobs, slice_bounds]
 
 function adapt_explorer(h::LazySliceSampler, reduced_recorders, current_pt, new_tempering)
     widths = copy(h.widths)

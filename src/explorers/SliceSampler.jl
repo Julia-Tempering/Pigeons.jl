@@ -19,7 +19,7 @@ $FIELDS
     max_iter::Int = 1_024 # == log2(prevfloat(Inf))
 end
 
-explorer_recorder_builders(::SliceSampler) = [explorer_acceptance_pr, explorer_n_steps]
+explorer_recorder_builders(::SliceSampler) = [explorer_acceptance_pr, explorer_n_logprobs]
 
 function step!(explorer::SliceSampler, replica, shared)
     log_potential = find_log_potential(replica, shared.tempering, shared)
@@ -31,7 +31,7 @@ end
 
 function slice_sample!(h::SliceSampler, state::AbstractVector, log_potential, cached_lp, replica)
 	if cached_lp == -Inf
-    	@record_if_requested!(replica.recorders, :explorer_n_steps, (replica.chain, 1))
+    	@record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
         cached_lp = log_potential(replica.state)
     end
 	isfinite(cached_lp) || error("SliceSampler requires a finite initial log density, got $cached_lp")
@@ -58,7 +58,7 @@ end
 function slice_sample_coord!(h, replica, pointer, log_potential, cached_lp, ::Type{Bool})
     state = replica.state
     rng = replica.rng
-    @record_if_requested!(replica.recorders, :explorer_n_steps, (replica.chain, 1))
+    @record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
     if pointer[]                    # currently true => already have lp1
         lp1 = cached_lp
         pointer[] = false
@@ -99,7 +99,7 @@ function slice_double(h::SliceSampler, replica, z, pointer, log_potential)
     potent_L = log_potential(state) # store the log potential
     pointer[] = R
     potent_R = log_potential(state)
-    @record_if_requested!(replica.recorders, :explorer_n_steps, (replica.chain, 2))
+    @record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 2))
 
     while (K > 0) && ((z < potent_L) || (z < potent_R))
         V = rand(rng)
@@ -114,7 +114,7 @@ function slice_double(h::SliceSampler, replica, z, pointer, log_potential)
         end
         K -= 1
     end
-    @record_if_requested!(replica.recorders, :explorer_n_steps, (replica.chain, h.p - K))
+    @record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, h.p - K))
 
     pointer[] = old_position # return the state back to where it was before
     return (L, R, potent_L, potent_R)
@@ -153,7 +153,7 @@ function slice_shrink!(h::SliceSampler, replica, z, L, R, lp_L, lp_R, pointer, l
         pointer[] = old_position
         if consider && slice_accept(h, replica, new_position, z, L, R, lp_L, lp_R, pointer, log_potential)
             pointer[] = new_position
-            @record_if_requested!(replica.recorders, :explorer_n_steps, (replica.chain, n))
+            @record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, n))
             return new_lp
         end
         if new_position < pointer[]
@@ -164,7 +164,7 @@ function slice_shrink!(h::SliceSampler, replica, z, L, R, lp_L, lp_R, pointer, l
         if Lbar ≈ Rbar 
             # see https://github.com/UBC-Stat-ML/blangSDK/blob/b8642c9c2a0adab8a5b6da96f2a7889f1b81b6cc/src/main/java/blang/mcmc/RealSliceSampler.java#L111
             pointer[] = old_position 
-            @record_if_requested!(replica.recorders, :explorer_n_steps, (replica.chain, n))
+            @record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, n))
             return log_potential(state) 
         end
         n += 1
@@ -212,13 +212,13 @@ function slice_accept(h::SliceSampler, replica, new_position, z, L, R, lp_L, lp_
             if Lstale
                 pointer[] = Lhat
                 lp_L = log_potential(state)
-    			@record_if_requested!(replica.recorders, :explorer_n_steps, (replica.chain, 1))
+    			@record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
                 Lstale = false
             end
             if Rstale
                 pointer[] = Rhat
                 lp_R = log_potential(state)
-    			@record_if_requested!(replica.recorders, :explorer_n_steps, (replica.chain, 1))
+    			@record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
                 Rstale = false
             end
             if  ((z >= lp_L) && (z >= lp_R))
