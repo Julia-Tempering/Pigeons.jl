@@ -101,8 +101,8 @@ function slice_double(h::SliceSampler, replica, z, pointer, log_potential)
     potent_R = log_potential(state)
     @record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 2))
 
+    V = rand(rng)
     while (K > 0) && ((z < potent_L) || (z < potent_R))
-        V = rand(rng)
         if V <= 0.5
             L = L - (R - L)
             pointer[] = L
@@ -113,6 +113,7 @@ function slice_double(h::SliceSampler, replica, z, pointer, log_potential)
             potent_R = log_potential(state)
         end
         K -= 1
+    	V = rand(rng)
     end
     @record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, h.p - K))
 
