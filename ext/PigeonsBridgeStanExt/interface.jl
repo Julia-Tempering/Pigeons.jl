@@ -22,13 +22,8 @@ Base.show(io::IO, slp::StanLogPotential) =
     print(io, "StanLogPotential($(name(slp.model)))")
 
 function stan_threads_options()
-    if Threads.nthreads() > 1
-        @warn """
-              At the moment, for StanLogPotential please use a single thread
-              (but several MPI processes can still be used).""" maxlog=1
-        # return ["STAN_THREADS=true"] # not so simple?..  see https://github.com/Julia-Tempering/Pigeons.jl/issues/92
-    end
-    return Vector{String}()
+    # Always create thread friendly .so file to avoid the segfault error mentioned in https://github.com/Julia-Tempering/Pigeons.jl/pull/462
+    return ["STAN_THREADS=true","TBB_LIBRARIES=tbb"]
 end
 
 function Serialization.serialize(s::AbstractSerializer, instance::StanLogPotential{M, S, D, E}) where {M, S, D, E}
@@ -42,6 +37,8 @@ end
 
 function Serialization.deserialize(s::AbstractSerializer, type::Type{StanLogPotential{M, S, D, E}}) where {M, S, D, E}
     stan_file = Serialization.deserialize(s)
+    # stan_file used in deserialization already have precompiled .so file so we set the file path to the .so file to prevent race condition mentioned in https://github.com/Julia-Tempering/Pigeons.jl/pull/462
+    stan_file = replace(stan_file, ".stan" => "_model.so")        
     immutable = Serialization.deserialize(s)
     extra = Serialization.deserialize(s)
     return StanLogPotential(stan_file, immutable.data, extra)
