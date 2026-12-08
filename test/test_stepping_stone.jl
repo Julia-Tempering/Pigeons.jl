@@ -19,7 +19,7 @@ end
                 target = toy_mvn_target(10), 
                 explorer,
                 n_chains = 6, 
-                n_rounds = 12);
+                n_rounds = 14);
         p = Pigeons.stepping_stone_pair(pt)
         truth = Pigeons.analytic_lognormalization(toy_mvn_target(10))
         # calibrated so that e.g. skipping the AutoMALA reversibility check would yield an error
