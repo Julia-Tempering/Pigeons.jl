@@ -1,4 +1,4 @@
-import Pigeons: LazySliceSampler, Replica
+import Pigeons: LazySliceSampler, SliceSampler, slice_sample!, Replica, slice_double, slice_double!
 
 @testset "Lazy slice doubling and acceptance" begin
     h = LazySliceSampler(w = 1.0)
@@ -127,4 +127,34 @@ end
     @test_logs (:warn, r"LazySliceSampler") @test Pigeons.tracked_slice_eval!(tracker, 1.0) == -Inf
     @test tracker.inside == [0.0, 0.0]
     @test tracker.outside == [1.0]
+end
+
+@testset "Lazy agree with non-lazy slice" begin
+    rng = SplittableRandom(1)
+    rng2 = SplittableRandom(1)
+    ct = [0]
+    log_potential = function (x)
+                        ret = sum(logpdf.(Normal(0.0, 1.0), x))
+                        ct[1] += 1
+                        return ret
+                    end
+    h = SliceSampler(; w = 1.0, n_passes = 3, max_iter = 200, p = 200)
+    h2 = LazySliceSampler(; w = 1.0, n_passes = 3, max_iter = 200)
+    D = 10
+    state = zeros(D)
+    state2 = zeros(D)
+    n = 1000
+    cached_lp = -Inf
+    cached_lp2 = -Inf
+
+
+    replica = Replica(state, 1, rng, (;), 1)
+    replica2 = Replica(state2, 1, rng2, (;), 1)
+
+
+    for i in 1:n
+        cached_lp = slice_sample!(h, state, log_potential, cached_lp, replica)
+        cached_lp2 = slice_sample!(h2, state2, log_potential, cached_lp2, replica2)
+        @test state ≈ state2        
+    end
 end

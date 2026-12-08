@@ -6,14 +6,15 @@ include("supporting/analytic_solutions.jl")
             target = target, 
             variational = GaussianReference(), 
             n_chains_variational = 7,
-            n_chains = 8)
+            n_chains = 8,
+            n_rounds = 12)
 
     truth = unid_target_exact_logZ(target)
     @test isapprox(Pigeons.stepping_stone(pt), truth, rtol = 0.05)
 end
 
 @testset "Stepping-stone (1 leg)" begin
-    for explorer in [AutoMALA(), SliceSampler()]
+    for explorer in [AutoMALA(), SliceSampler(), LazySliceSampler()]
         pt = pigeons(; 
                 target = toy_mvn_target(10), 
                 explorer,
