@@ -155,6 +155,6 @@ end
     for i in 1:n
         cached_lp = slice_sample!(h, state, log_potential, cached_lp, replica)
         cached_lp2 = slice_sample!(h2, state2, log_potential, cached_lp2, replica2)
-        @test state ≈ state2        
+        @test state == state2        
     end
 end
