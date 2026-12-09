@@ -132,15 +132,14 @@ end
 @testset "Lazy agree with non-lazy slice" begin
     rng = SplittableRandom(1)
     rng2 = SplittableRandom(1)
-    ct = [0]
+
     log_potential = function (x)
-                        ret = sum(logpdf.(Normal(0.0, 1.0), x))
-                        ct[1] += 1
-                        return ret
-                    end
+                    ret = sum(max.(-0.5 * (x .+ 3).^2, -0.5 * (x .- 3).^2))
+                    return ret
+                end
     h = SliceSampler(; w = 1.0, n_passes = 3, max_iter = 200, p = 200)
     h2 = LazySliceSampler(; w = 1.0, n_passes = 3, max_iter = 200)
-    D = 10
+    D = 5
     state = zeros(D)
     state2 = zeros(D)
     n = 1000
