@@ -161,6 +161,9 @@ function auto_mala!(
                     recorders, chain,
                     explorer.step_size, lower_bound, upper_bound)
             reversibility_passed = reversed_exponent == proposed_exponent
+			# accrue the number of logprobs in this function (auto_step_size also tracks its own internal calls)
+			# 1 at line 126, 2 at line 147, and +1 if reversibility_passed
+			@record_if_requested!(recorders, :explorer_n_logprobs, (chain, 3+Int(reversibility_passed)))
             @record_if_requested!(recorders, :reversibility_rate, (chain, reversibility_passed))
             probability =
                 if reversibility_passed
@@ -208,8 +211,13 @@ function auto_step_size(
             0, 0
         end
 
-    @record_if_requested!(recorders, :explorer_n_steps, (chain, 1+n_steps))
     @record_if_requested!(recorders, :am_factors, (chain, 2.0^exponent))
+	# record the number of logprob evals (one logprob or logprob+gradient eval counts as "1")
+	# 1 at line 195 for the log_joint_difference_function call to set h_before,
+	# 3 for each subsequent call of the output log_joint_difference func
+	# - 1 call at line 200
+	# - n_steps calls at line 202
+	@record_if_requested!(recorders, :explorer_n_logprobs, (chain, 1+3*(1+n_steps)))
     return exponent
 end
 
@@ -279,7 +287,7 @@ am_factors() = GroupBy(Int, Mean())
 function explorer_recorder_builders(explorer::AutoMALA)
     result = [
         explorer_acceptance_pr,
-        explorer_n_steps,
+        explorer_n_logprobs,
         am_factors
     ]
     gradient_based_sampler_recorders!(result, explorer)

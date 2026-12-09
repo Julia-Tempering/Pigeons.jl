@@ -1,6 +1,6 @@
 @testset "Cumulative barrier" begin
     target = toy_mvn_target(2)
-    pt = pigeons(; target, explorer = SliceSampler(), n_rounds = 15);
+    pt = pigeons(; target, explorer = SliceSampler(), n_rounds = 16);
     
     truth = Pigeons.analytic_cumulativebarrier(target)
     barriers = pt.shared.tempering.communication_barriers
