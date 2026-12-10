@@ -75,6 +75,34 @@ Number of logprob OR (logprob+gradient) evaluations used by explorers.
 
 explorer_n_logprobs(pt) = recorder_values(pt, :explorer_n_logprobs)
 
+"""
+Lazy Slice Sampler related only - logprob evaluations of the current state at the start of a sweep
+"""
+@provides recorder explorer_n_logprobs_initial() = GroupBy(Int, Sum())
+
+explorer_n_logprobs_initial(pt) = recorder_values(pt, :explorer_n_logprobs_initial)
+
+"""
+Lazy Slice Sampler related only - logprob evaluations in `slice_double!`
+"""
+@provides recorder explorer_n_logprobs_doubling() = GroupBy(Int, Sum())
+
+explorer_n_logprobs_doubling(pt) = recorder_values(pt, :explorer_n_logprobs_doubling)
+
+"""
+Lazy Slice Sampler related only - logprob evaluations at shrinkage proposals in `slice_shrink!`
+"""
+@provides recorder explorer_n_logprobs_shrink() = GroupBy(Int, Sum())
+
+explorer_n_logprobs_shrink(pt) = recorder_values(pt, :explorer_n_logprobs_shrink)
+
+"""
+Lazy slice sampler related only - logprob evaluations inside `slice_accept!`
+"""
+@provides recorder explorer_n_logprobs_accept() = GroupBy(Int, Sum())
+
+explorer_n_logprobs_accept(pt) = recorder_values(pt, :explorer_n_logprobs_accept)
+
 """ 
 Full index process stored in memory. 
 """

@@ -51,6 +51,7 @@ function slice_sample!(h::LazySliceSampler, state::AbstractVector, log_potential
 	# if the logprob is cached, use it; otherwise recompute it
 	if cached_lp == -Inf
     	@record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
+        @record_if_requested!(replica.recorders, :explorer_n_logprobs_initial, (replica.chain, 1))
         cached_lp = log_potential(replica.state)
     end
 	isfinite(cached_lp) || error("LazySliceSampler requires a finite initial log density, got $cached_lp")
@@ -172,6 +173,7 @@ function slice_double!(t::SliceBoundsTrackingEvaluator, replica, x, w, max_iter)
         expand_left = (rand(rng) <= 0.5)
         if isnan(lp_L) && isnan(lp_R)
     		@record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
+            @record_if_requested!(replica.recorders, :explorer_n_logprobs_doubling, (replica.chain, 1))
             if expand_left
                 lp_R = tracked_slice_eval!(t, R)
             else
@@ -180,10 +182,12 @@ function slice_double!(t::SliceBoundsTrackingEvaluator, replica, x, w, max_iter)
         end
 		if lp_L < t.z && isnan(lp_R)
     		@record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
+            @record_if_requested!(replica.recorders, :explorer_n_logprobs_doubling, (replica.chain, 1))
             lp_R = tracked_slice_eval!(t, R)
         end
         if lp_R < t.z && isnan(lp_L)
     		@record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
+            @record_if_requested!(replica.recorders, :explorer_n_logprobs_doubling, (replica.chain, 1))
             lp_L = tracked_slice_eval!(t, L)
         end
         if lp_L < t.z && lp_R < t.z
@@ -212,6 +216,7 @@ function slice_shrink!(t::SliceBoundsTrackingEvaluator, replica, x, cached_lp, L
     	itr += 1
         proposal = draw_new_posn(curL, curR, replica.rng)
     	@record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
+        @record_if_requested!(replica.recorders, :explorer_n_logprobs_shrink, (replica.chain, 1))
         lp = tracked_slice_eval!(t, proposal)
         if lp >= t.z && slice_accept!(t, replica, x, proposal, L, R, lp_L, lp_R, cache)
             return proposal, lp
@@ -247,6 +252,7 @@ function slice_accept!(t::SliceBoundsTrackingEvaluator, replica, x, proposal, L,
         # in the event that both are unknown, it evaluates the edge that didn't move first
         if isnan(lp_L) && isnan(lp_R)
     		@record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
+            @record_if_requested!(replica.recorders, :explorer_n_logprobs_accept, (replica.chain, 1))
             if proposal < midpoint
                 lp_L = tracked_slice_eval!(t, L)
             else
@@ -255,10 +261,12 @@ function slice_accept!(t::SliceBoundsTrackingEvaluator, replica, x, proposal, L,
         end
         if lp_L < t.z && isnan(lp_R)
     		@record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
+            @record_if_requested!(replica.recorders, :explorer_n_logprobs_accept, (replica.chain, 1))
             lp_R = tracked_slice_eval!(t, R)
         end
         if lp_R < t.z && isnan(lp_L)
     		@record_if_requested!(replica.recorders, :explorer_n_logprobs, (replica.chain, 1))
+            @record_if_requested!(replica.recorders, :explorer_n_logprobs_accept, (replica.chain, 1))
             lp_L = tracked_slice_eval!(t, L)
         end
         if lp_L < t.z && lp_R < t.z
