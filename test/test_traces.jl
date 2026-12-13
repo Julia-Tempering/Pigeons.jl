@@ -68,3 +68,8 @@ end
         end
     end
 end
+
+@testset "get_sample without traces" begin
+    pt = pigeons(target = toy_mvn_target(2), n_rounds = 2)
+    @test_throws ArgumentError get_sample(pt)
+end

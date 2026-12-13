@@ -57,8 +57,10 @@ struct SampleArray{T,PT} <: AbstractVector{T}
     chain::Int
     function SampleArray(pt::P, chain::Int) where {P<:PT}
         rr = pt.reduced_recorders
+        if !(:traces in propertynames(rr))
+            throw(ArgumentError("trace recorder not found, did you include it in your run?"))
+        end
         T = typeof(get_sample(pt, chain, 1))
-        @assert (:traces in propertynames(rr)) "trace recorder not found, did you include it in your run?"
         return new{T,PT}(pt, chain)
     end
 end
