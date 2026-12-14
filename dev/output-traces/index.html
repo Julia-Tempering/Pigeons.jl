@@ -9,26 +9,26 @@ pt = pigeons(;  target,
                 n_rounds = 3,
                 # make sure to record the trace:
                 record = [traces; round_trip; record_default()])</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">PT(checkpoint = false, ...)</code></pre><p>Note that there are more memory efficient alternatives  to saving the full traces: see  <a href="../output-online/#output-online">online (constant-memory) statistics</a> and <a href="../output-off-memory/#output-off-memory">off-memory processing.</a></p><h2 id="Accessing-traces"><a class="docs-heading-anchor" href="#Accessing-traces">Accessing traces</a><a id="Accessing-traces-1"></a><a class="docs-heading-anchor-permalink" href="#Accessing-traces" title="Permalink"></a></h2><p>Use <a href="../reference/#Pigeons.get_sample"><code>get_sample</code></a> to access the list of samples:</p><pre><code class="language-julia hljs">get_sample(pt)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">8-element Pigeons.SampleArray{Vector{Float64}, PT}:
- [0.5480531395881381, 0.7111587788265167, -8.001156932600198]
- [0.6417578593639657, 0.8193098317534669, -6.044521492146244]
- [0.5635640490721443, 0.9512261759202737, -7.265017408328355]
- [0.5372315596959659, 0.9417959416828766, -6.8336085901150785]
- [0.6424119190840574, 0.6614625444898359, -6.638153033637419]
- [0.7108478937373857, 0.7534993485537478, -6.0508454283065785]
- [0.6351986896221519, 0.7398042493665612, -5.822044027226701]
- [0.8062385791654489, 0.6066887061763869, -5.843884557029044]</code></pre><p>In the special case where each state is a vector, use  <a href="../reference/#Pigeons.sample_names-Tuple{Any, Any, Nothing}"><code>sample_names</code></a> to obtain description of the  vector components:</p><pre><code class="language-julia hljs">sample_names(pt)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">3-element Vector{Symbol}:
+ [0.7591697311556873, 0.6620291589534847, -5.728654739578842]
+ [0.8510769680888552, 0.5903614379304395, -6.017148858245232]
+ [0.825222826020147, 0.6719445117805409, -6.5770679583837985]
+ [0.9643572382108421, 0.5855993831150011, -8.162438028488879]
+ [0.8736133632979605, 0.49439782703254564, -7.0567078304254816]
+ [0.9984215294847841, 0.4652404994933305, -10.62749395982201]
+ [0.9760736657921927, 0.48072847829904275, -7.865412665769971]
+ [0.7586547069947818, 0.5941569870873349, -6.138294494602967]</code></pre><p>In the special case where each state is a vector, use  <a href="../reference/#Pigeons.sample_names-Tuple{Any, Any, Nothing}"><code>sample_names</code></a> to obtain description of the  vector components:</p><pre><code class="language-julia hljs">sample_names(pt)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">3-element Vector{Symbol}:
  :p1
  :p2
  :log_density</code></pre><p>Still in the special case where each state is a vector,  it is often convenient to organize the result into a single  array, this is done using <a href="../reference/#Pigeons.sample_array-Tuple{PT}"><code>sample_array</code></a>:</p><pre><code class="language-julia hljs">sample_array(pt)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">8×3×1 Array{Float64, 3}:
 [:, :, 1] =
- 0.548053  0.711159  -8.00116
- 0.641758  0.81931   -6.04452
- 0.563564  0.951226  -7.26502
- 0.537232  0.941796  -6.83361
- 0.642412  0.661463  -6.63815
- 0.710848  0.753499  -6.05085
- 0.635199  0.739804  -5.82204
- 0.806239  0.606689  -5.84388</code></pre><h2 id="Customizing-what-is-saved-in-the-traces"><a class="docs-heading-anchor" href="#Customizing-what-is-saved-in-the-traces">Customizing what is saved in the traces</a><a id="Customizing-what-is-saved-in-the-traces-1"></a><a class="docs-heading-anchor-permalink" href="#Customizing-what-is-saved-in-the-traces" title="Permalink"></a></h2><p>You may want to save only some statistics of interest, or a subset of the dimensions to  take up less memory. </p><p>We show here an example saving only the  value of the first coordinate:</p><pre><code class="language-julia hljs">struct OnlyFirstExtractor end
+ 0.75917   0.662029   -5.72865
+ 0.851077  0.590361   -6.01715
+ 0.825223  0.671945   -6.57707
+ 0.964357  0.585599   -8.16244
+ 0.873613  0.494398   -7.05671
+ 0.998422  0.46524   -10.6275
+ 0.976074  0.480728   -7.86541
+ 0.758655  0.594157   -6.13829</code></pre><h2 id="Customizing-what-is-saved-in-the-traces"><a class="docs-heading-anchor" href="#Customizing-what-is-saved-in-the-traces">Customizing what is saved in the traces</a><a id="Customizing-what-is-saved-in-the-traces-1"></a><a class="docs-heading-anchor-permalink" href="#Customizing-what-is-saved-in-the-traces" title="Permalink"></a></h2><p>You may want to save only some statistics of interest, or a subset of the dimensions to  take up less memory. </p><p>We show here an example saving only the  value of the first coordinate:</p><pre><code class="language-julia hljs">struct OnlyFirstExtractor end
 
 Pigeons.extract_sample(state, log_potential, extractor::OnlyFirstExtractor) =
     Pigeons.extract_sample(state, log_potential)[1:1]
@@ -43,14 +43,14 @@ pt = pigeons(;  target,
 
 sample_array(pt)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">8×1×1 Array{Float64, 3}:
 [:, :, 1] =
- 0.5480531395881381
- 0.6417578593639657
- 0.5635640490721443
- 0.5372315596959659
- 0.6424119190840574
- 0.7108478937373857
- 0.6351986896221519
- 0.8062385791654489</code></pre><p>Optionally, it is a good idea to also adjust the behaviour  of <a href="../reference/#Pigeons.sample_names-Tuple{Any, Any, Nothing}"><code>sample_names</code></a> accordingly. For example, <code>variables_names</code> gets called  when creating MCMCChains object so that e.g. plots are labelled correctly.</p><pre><code class="language-julia hljs">Pigeons.sample_names(state, log_potential, extractor::OnlyFirstExtractor) =
+ 0.7591697311556873
+ 0.8510769680888552
+ 0.825222826020147
+ 0.9643572382108421
+ 0.8736133632979605
+ 0.9984215294847841
+ 0.9760736657921927
+ 0.7586547069947818</code></pre><p>Optionally, it is a good idea to also adjust the behaviour  of <a href="../reference/#Pigeons.sample_names-Tuple{Any, Any, Nothing}"><code>sample_names</code></a> accordingly. For example, <code>variables_names</code> gets called  when creating MCMCChains object so that e.g. plots are labelled correctly.</p><pre><code class="language-julia hljs">Pigeons.sample_names(state, log_potential, extractor::OnlyFirstExtractor) =
     Pigeons.sample_names(state, log_potential)[1:1]</code></pre><p>To keep only the value of the log potential, you can use the following built-in <a href="../reference/#Pigeons.LogPotentialExtractor"><code>LogPotentialExtractor</code></a>:</p><pre><code class="language-julia hljs">pt = pigeons(;  target,
                 n_rounds = 3,
                 # custom method to extract samples:
@@ -60,11 +60,11 @@ sample_array(pt)</code></pre><pre class="documenter-example-output"><code class=
 
 sample_array(pt)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">8×1×1 Array{Float64, 3}:
 [:, :, 1] =
- -8.001156932600198
- -6.044521492146244
- -7.265017408328355
- -6.8336085901150785
- -6.638153033637419
- -6.0508454283065785
- -5.822044027226701
- -5.843884557029044</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../output-reports/">« Standard output</a><a class="docs-footer-nextpage" href="../output-plotting/">Plots »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 7 December 2026 18:37">Monday 7 December 2026</span>. Using Julia version 1.11.9.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+  -5.728654739578842
+  -6.017148858245232
+  -6.5770679583837985
+  -8.162438028488879
+  -7.0567078304254816
+ -10.62749395982201
+  -7.865412665769971
+  -6.138294494602967</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../output-reports/">« Standard output</a><a class="docs-footer-nextpage" href="../output-plotting/">Plots »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 14 December 2026 18:50">Monday 14 December 2026</span>. Using Julia version 1.11.9.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
