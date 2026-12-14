@@ -92,12 +92,14 @@ function mala!(rng::AbstractRNG, explorer::MALA, target_log_potential, state::Ve
         else # reject: go back to start state
             state .= start_state # momentum gets resampled at next iteration anyway
         end
-        @record_if_requested!(recorders, :explorer_n_steps, (chain, 1)) # MALA always only does one leapfrog
+		# record the number of logprob evals (one logprob or logprob+gradient eval counts as "1")
+		# 1 at line 84, 2 (at line 45 and 54) in hamiltonian_dynamics.jl, 1 at line 88 above
+        @record_if_requested!(recorders, :explorer_n_logprobs, (chain, 4))
     end
 end
 
 function explorer_recorder_builders(explorer::MALA)
-    result = [explorer_acceptance_pr, explorer_n_steps]
+    result = [explorer_acceptance_pr, explorer_n_logprobs]
     gradient_based_sampler_recorders!(result, explorer)
     return result
 end
