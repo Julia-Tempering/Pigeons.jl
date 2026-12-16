@@ -16,7 +16,7 @@ unidentifiable models concentrate on a sub-manifold,
 making sampling difficult, as shown in the [following pair plots](@ref output-plotting):
  
 ```@raw html
-<iframe src="../pair_plot.svg" style="height:500px;width:100%;"></iframe>
+<iframe src="pair_plot.svg" style="height:500px;width:100%;"></iframe>
 ```
 
 ## Unidentifiable example without PT
@@ -54,7 +54,7 @@ nothing # hide
 ```
 
 ```@raw html
-<iframe src="../no_pt_posterior_densities_and_traces.html" style="height:500px;width:100%;"></iframe>
+<iframe src="no_pt_posterior_densities_and_traces.html" style="height:500px;width:100%;"></iframe>
 ```
 
 It is quite obvious that mixing is poor, as confirmed by effective sample size (ESS) estimates:
@@ -84,7 +84,7 @@ nothing # hide
 ```
 
 ```@raw html
-<iframe src="../with_pt_posterior_densities_and_traces.html" style="height:500px;width:100%;"></iframe>
+<iframe src="with_pt_posterior_densities_and_traces.html" style="height:500px;width:100%;"></iframe>
 ```
 
 There is a marked difference. 

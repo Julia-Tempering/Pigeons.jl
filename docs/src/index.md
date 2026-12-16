@@ -1,3 +1,36 @@
+```@raw html
+---
+layout: home
+hero:
+  name: Pigeons.jl
+  text: Parallel tempering
+  tagline: A Julia package to approximate challenging posterior distributions, and more broadly, Lebesgue integration problems.
+  image:
+    src: /logo.png
+    alt: Julia-Tempering pigeon
+  actions:
+    - theme: brand
+      text: Installing Pigeons
+      link: "#installing-pigeons"
+    - theme: alt
+      text: Basic usage
+      link: "#Basic-usage"
+    - theme: alt
+      text: GitHub
+      link: https://github.com/Julia-Tempering/Pigeons.jl
+features:
+  - title: Why parallel tempering (PT)?
+    details: An example of an unidentifiable parameterization.
+    link: /unidentifiable-example
+  - title: Supported inputs
+    details: Turing.jl model, black-box function, Stan model, custom MCMC
+    link: /input-overview
+  - title: Outputs
+    details: Automated reports, traces, plots, online stats, PT diagnostics
+    link: /output-overview
+---
+```
+
 ```@meta
 CurrentModule = Pigeons
 ```
@@ -102,7 +135,7 @@ known only up to a normalization constant,
 where ``\gamma`` can be evaluated pointwise, but ``Z`` is unknown.
 Pigeons takes as input the function ``\gamma``.
 
-!!! tip `log_potential`
+!!! tip "log_potential"
 
     Since we work in log-scale, we use the terminology 
     `log_potential` as a shorthand for the 

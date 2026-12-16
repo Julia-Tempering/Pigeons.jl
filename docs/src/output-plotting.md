@@ -55,7 +55,7 @@ nothing # hide
 ```
 
 ```@raw html
-<iframe src="../posterior_densities_and_traces.html" style="height:500px;width:100%;"></iframe>
+<iframe src="posterior_densities_and_traces.html" style="height:500px;width:100%;"></iframe>
 ```
 
 ## Monitoring the log density
@@ -82,7 +82,7 @@ nothing # hide
 ```
 
 ```@raw html
-<iframe src="../logdensity.html" style="height:500px;width:100%;"></iframe>
+<iframe src="logdensity.html" style="height:500px;width:100%;"></iframe>
 ```
 
 ## Posterior pair plots
@@ -125,5 +125,5 @@ nothing # hide
 ```
 
 ```@raw html
-<iframe src="../pair_plot.svg" style="height:500px;width:100%;"></iframe>
+<iframe src="pair_plot.svg" style="height:500px;width:100%;"></iframe>
 ```

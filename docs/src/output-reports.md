@@ -64,5 +64,5 @@ nothing # hide
 ```
 
 ```@raw html
-<iframe src="../swap_prs.html" style="height:500px;width:100%;"></iframe>
+<iframe src="swap_prs.html" style="height:500px;width:100%;"></iframe>
 ```
