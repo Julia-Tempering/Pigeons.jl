@@ -16,7 +16,7 @@ unidentifiable models concentrate on a sub-manifold,
 making sampling difficult, as shown in the [following pair plots](@ref output-plotting):
  
 ```@raw html
-<iframe src="pair_plot.svg" style="height:500px;width:100%;"></iframe>
+<img :src="'pair_plot.svg'" alt="Pair plot" style="max-width:100%;margin:auto">
 ```
 
 ## Unidentifiable example without PT

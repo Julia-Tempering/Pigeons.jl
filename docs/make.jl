@@ -18,12 +18,18 @@ DocMeta.setdocmeta!(Pigeons, :DocTestSetup, :(using Pigeons); recursive=true)
 
 # VitePress assumes every @index entry is on the current page. Route the
 # informal interfaces to their own page and match the writer's anchor IDs.
-struct ReferenceLinks <: Documenter.Plugin end
-function DocumenterVitepress.vitepress_config_transform(::ReferenceLinks, config::String)
+struct PigeonsTheme <: Documenter.Plugin end
+function DocumenterVitepress.vitepress_config_transform(::PigeonsTheme, config::String)
     interfaces = ["#Pigeons.$name" for (name, _) in Pigeons.informal_interfaces(Pigeons)]
     return replace(config, "config(md) {" => """
         config(md) {
           const interfaces = new Set($interfaces)
+          // Preserve alignment in printed tables while wrapping ordinary code.
+          const fence = md.renderer.rules.fence
+          md.renderer.rules.fence = (tokens, i, ...args) => {
+            const html = fence(tokens, i, ...args)
+            return tokens[i].content.includes('────') ? '<div class="pt-table">' + html + '</div>' : html
+          }
           const normalize = md.normalizeLink
           md.normalizeLink = url => {
             if (interfaces.has(url)) return '/interfaces' + url
@@ -36,7 +42,7 @@ end
 InferenceReport.headless() do
     makedocs(;
         modules=[Pigeons],
-        plugins=[ReferenceLinks()],
+        plugins=[PigeonsTheme()],
         authors="Miguel Biron-Lattes <miguel.biron@stat.ubc.ca>, Alexandre Bouchard-Côté <alexandre.bouchard@gmail.com>, Trevor Campbell <trevor@stat.ubc.ca>, Nikola Surjanovic <nikola.surjanovic@stat.ubc.ca>, Saifuddin Syed <saifuddin.syed@stats.ox.ac.uk>, Paul Tiede <ptiede91@gmail.com>",
         repo=GitHub("Julia-Tempering/Pigeons.jl"),
         sitename="Pigeons.jl",
@@ -100,8 +106,24 @@ end
 build = joinpath(@__DIR__, "build")
 for file in readdir(joinpath(build, ".documenter"); join=true)
     endswith(file, ".html") || continue
+    # Plots.jl exports fixed pixel sizes, even inside a fluid iframe.
+    html = read(file, String)
+    if occursin("Plotly.newPlot", html)
+        html *= """
+        <style>body { margin: 0 } body > div { width: 100% !important; height: 100vh !important }</style>
+        <script>
+        window.addEventListener('load', () => {
+          const plot = document.querySelector('.js-plotly-plot')
+          if (!plot) return
+          const fit = () => Plotly.relayout(plot, {width: innerWidth, height: innerHeight})
+          window.addEventListener('resize', fit)
+          fit()
+        })
+        </script>
+        """
+    end
     for i in 1:countlines(joinpath(build, "bases.txt"))
-        cp(file, joinpath(build, string(i), basename(file)); force=true)
+        write(joinpath(build, string(i), basename(file)), html)
     end
 end
 

@@ -15,3 +15,13 @@
 .VPNavBarTitle .logo { border-radius: 12%; }
 .VPHero .image-src { background: white; clip-path: circle(50%); padding: 42px; }
 :root.dark { --vp-home-hero-name-background: linear-gradient(110deg, #a7b1ff, #fd93ac); }
+
+.vp-doc [class*="language-"] pre code {
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.vp-doc .pt-table pre code { width: max-content; white-space: pre; }
+.vp-doc .pt-table pre { scrollbar-width: auto; scrollbar-color: var(--vp-c-text-3) var(--vp-c-bg-soft); }
+.vp-doc iframe { display: block; border: 0; }
+.vp-doc iframe[src$="_ising.html"] { min-height: 900px; }
