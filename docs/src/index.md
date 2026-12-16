@@ -6,7 +6,7 @@ hero:
   text: Parallel tempering
   tagline: A Julia package to approximate challenging posterior distributions, and more broadly, Lebesgue integration problems.
   image:
-    src: /logo.png
+    src: /pigeon-hd.png
     alt: Julia-Tempering pigeon
   actions:
     - theme: brand
