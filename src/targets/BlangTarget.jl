@@ -142,7 +142,7 @@ function setup_blang(
         cd(auto_install_folder) do
             url = "https://www.stat.ubc.ca/~bouchard/pub/$repo_name.zip"
             run(`curl $url --output $repo_name.zip`)
-            run(`unzip $repo_name.zip`)
+            run(Sys.iswindows() ? `$(ENV["SystemRoot"])/System32/tar.exe -xf $repo_name.zip` : `unzip $repo_name.zip`)
         end
     else
         # download from git, build
