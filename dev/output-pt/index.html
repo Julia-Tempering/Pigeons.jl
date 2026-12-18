@@ -16,16 +16,16 @@ pt = pigeons(target = Pigeons.toy_turing_unid_target(100, 50),
 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
   scans        Λ        Λ_var      time(s)    allc(B)  log(Z₁/Z₀)   min(α)     mean(α)    min(αₑ)   mean(αₑ)
 ────────── ────────── ────────── ────────── ────────── ────────── ────────── ────────── ────────── ──────────
-        2       1.67       1.52      0.328   1.85e+07      -7.35    0.00311      0.832          1          1
-        4      0.992      0.526    0.00245   1.46e+06      -4.06      0.398       0.92          1          1
-        8       1.36       1.59      0.004   2.75e+06      -4.48        0.3      0.845          1          1
-       16       1.76       1.48    0.00771    5.7e+06      -4.52      0.499      0.829          1          1
-       32       1.42       1.62      0.015   1.11e+07      -4.99      0.608       0.84          1          1
-       64       1.27        1.4     0.0303   2.16e+07      -4.92      0.752       0.86          1          1
-      128       1.68          1      0.853   1.84e+08      -4.96       0.69      0.859          1          1
-      256       1.59       1.03      0.992    3.3e+08      -4.95      0.784      0.862          1          1
-      512       1.52       1.03       1.86   6.57e+08      -5.01       0.78      0.866          1          1
- 1.02e+03        1.5       1.03        3.7   1.31e+09      -4.95      0.816      0.867          1          1
+        2       1.67       1.52      0.318   1.85e+07      -7.35    0.00311      0.832          1          1
+        4      0.992      0.526    0.00308   1.46e+06      -4.06      0.398       0.92          1          1
+        8       1.36       1.59    0.00518   2.75e+06      -4.48        0.3      0.845          1          1
+       16       1.76       1.48     0.0102    5.7e+06      -4.52      0.499      0.829          1          1
+       32       1.42       1.62     0.0885   1.11e+07      -4.99      0.608       0.84          1          1
+       64       1.27        1.4     0.0287   2.16e+07      -4.92      0.752       0.86          1          1
+      128       1.68          1      0.757   1.84e+08      -4.96       0.69      0.859          1          1
+      256       1.59       1.03      0.969    3.3e+08      -4.95      0.784      0.862          1          1
+      512       1.52       1.03       1.82   6.57e+08      -5.01       0.78      0.866          1          1
+ 1.02e+03        1.5       1.03       3.59   1.31e+09      -4.95      0.816      0.867          1          1
 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────</code></pre><h2 id="Round-trips-and-tempered-restarts"><a class="docs-heading-anchor" href="#Round-trips-and-tempered-restarts">Round trips and tempered restarts</a><a id="Round-trips-and-tempered-restarts-1"></a><a class="docs-heading-anchor-permalink" href="#Round-trips-and-tempered-restarts" title="Permalink"></a></h2><p>A tempered restart happens when a sample from the reference  percolates to the target.  When the reference supports iid sampling, tempered restarts  can enable large jumps in the state space. </p><p>A round-trip happens when we have a full cycle from  reference to target and back to reference. </p><p>To count tempered restarts and round trips,  add the <a href="../reference/#Pigeons.round_trip-Tuple{}"><code>round_trip()</code></a> recorder:</p><pre><code class="language-julia hljs">pt = pigeons(target = Pigeons.toy_turing_unid_target(100, 50),
            record = [round_trip; record_default()])</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr36"><span class="sgr1">┌ Info: </span></span>Neither traces, disk, nor online recorders included.
 <span class="sgr36"><span class="sgr1">│ </span></span>   You may not have access to your samples (unless you are using a custom recorder, or maybe you just want log(Z)).
@@ -33,16 +33,16 @@ pt = pigeons(target = Pigeons.toy_turing_unid_target(100, 50),
 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
   scans     restarts      Λ        time(s)    allc(B)  log(Z₁/Z₀)   min(α)     mean(α)    min(αₑ)   mean(αₑ)
 ────────── ────────── ────────── ────────── ────────── ────────── ────────── ────────── ────────── ──────────
-        2          0       1.52      0.196   4.51e+06      -7.35    0.00311      0.831          1          1
-        4          0      0.558   0.000828   6.44e+05      -4.03      0.654      0.938          1          1
-        8          0       1.42    0.00151   1.24e+06      -4.46      0.366      0.843          1          1
-       16          2       1.76     0.0029   2.48e+06      -4.94      0.606      0.805          1          1
-       32          4       1.74    0.00572   4.89e+06      -5.19      0.589      0.807          1          1
+        2          0       1.52      0.132   4.51e+06      -7.35    0.00311      0.831          1          1
+        4          0      0.558   0.000827   6.44e+05      -4.03      0.654      0.938          1          1
+        8          0       1.42    0.00152   1.24e+06      -4.46      0.366      0.843          1          1
+       16          2       1.76    0.00295   2.48e+06      -4.94      0.606      0.805          1          1
+       32          4       1.74    0.00576   4.89e+06      -5.19      0.589      0.807          1          1
        64          9       1.48     0.0113   9.55e+06      -4.89      0.763      0.835          1          1
-      128         20       1.55     0.0229   1.94e+07      -4.94      0.772      0.828          1          1
-      256         48       1.57     0.0451    3.8e+07      -4.93      0.783      0.826          1          1
-      512         92       1.51     0.0921   7.59e+07      -4.96      0.809      0.833          1          1
- 1.02e+03        190       1.52       0.19   1.52e+08      -4.94      0.812      0.831          1          1
+      128         20       1.55     0.0231   1.94e+07      -4.94      0.772      0.828          1          1
+      256         48       1.57     0.0452    3.8e+07      -4.93      0.783      0.826          1          1
+      512         92       1.51     0.0902   7.59e+07      -4.96      0.809      0.833          1          1
+ 1.02e+03        190       1.52      0.258   1.52e+08      -4.94      0.812      0.831          1          1
 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────</code></pre><p>The values can also be accessed as follows:</p><pre><code class="language-julia hljs">Pigeons.n_tempered_restarts(pt), Pigeons.n_round_trips(pt)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(190, 185)</code></pre><h2 id="Local-communication-barrier"><a class="docs-heading-anchor" href="#Local-communication-barrier">Local communication barrier</a><a id="Local-communication-barrier-1"></a><a class="docs-heading-anchor-permalink" href="#Local-communication-barrier" title="Permalink"></a></h2><p>When the global communication barrier is large,  many chains may be required to obtain tempered restarts. </p><p>The local communication barrier can be used to  visualize the cause of a high global communication barrier.  For example, if there is a sharp peak close to a  reference constructed from the prior, it may be  useful to switch to a <a href="../variational/#variational-pt">variational approximation</a>.</p><p>The local barrier can be plotted as follows:</p><pre><code class="language-julia hljs">using Plots
 plotlyjs()
 myplot = plot(pt.shared.tempering.communication_barriers.localbarrier);
@@ -62,4 +62,4 @@ savefig(myplot, &quot;index_process_plot.html&quot;);</code></pre><pre class="do
         8      0.597     -0.833      0.869      0.934
        16      0.686      -1.35      0.729      0.924
        32      0.818      -1.19        0.8      0.909
-──────────────────────────────────────────────────────</code></pre><iframe src="../index_process_plot.html" style="height:500px;width:100%;"></iframe></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../output-off-memory/">« Off-memory</a><a class="docs-footer-nextpage" href="../output-custom-types/">Custom types »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 14 December 2026 18:50">Monday 14 December 2026</span>. Using Julia version 1.11.9.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+──────────────────────────────────────────────────────</code></pre><iframe src="../index_process_plot.html" style="height:500px;width:100%;"></iframe></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../output-off-memory/">« Off-memory</a><a class="docs-footer-nextpage" href="../output-custom-types/">Custom types »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 18 December 2026 14:23">Friday 18 December 2026</span>. Using Julia version 1.11.9.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

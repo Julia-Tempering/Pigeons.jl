@@ -11,16 +11,16 @@ pigeons(
 ──────────────────────────────────────────────────────────────────────────────────────────────────
   scans        Λ        time(s)    allc(B)  log(Z₁/Z₀)   min(α)     mean(α)    min(αₑ)   mean(αₑ)
 ────────── ────────── ────────── ────────── ────────── ────────── ────────── ────────── ──────────
-        2       1.52   0.000833   3.75e+05      -7.35    0.00311      0.831          1          1
+        2       1.52    0.00083   3.75e+05      -7.35    0.00311      0.831          1          1
         4      0.558    0.00131   7.25e+05      -4.03      0.654      0.938          1          1
-        8       1.42    0.00208   1.33e+06      -4.46      0.366      0.843          1          1
-       16       1.76     0.0041   2.71e+06      -4.94      0.606      0.805          1          1
-       32       1.74    0.00741   5.26e+06      -5.19      0.589      0.807          1          1
-       64       1.04      0.208   7.16e+07      -4.81       0.75      0.884          1          1
-      128          1      0.407   1.42e+08      -5.12      0.848      0.889          1          1
-      256      0.925       0.93   2.87e+08         -5      0.845      0.897          1          1
-      512       0.99        1.8   5.77e+08      -5.03      0.866       0.89          1          1
- 1.02e+03       1.02       3.39   1.14e+09      -4.96      0.868      0.887          1          1
+        8       1.42    0.00204   1.33e+06      -4.46      0.366      0.843          1          1
+       16       1.76    0.00399   2.71e+06      -4.94      0.606      0.805          1          1
+       32       1.74    0.00743   5.26e+06      -5.19      0.589      0.807          1          1
+       64       1.04      0.199   7.16e+07      -4.81       0.75      0.884          1          1
+      128          1      0.478   1.42e+08      -5.12      0.848      0.889          1          1
+      256      0.925      0.863   2.87e+08         -5      0.845      0.897          1          1
+      512       0.99       1.64   5.77e+08      -5.03      0.866       0.89          1          1
+ 1.02e+03       1.02        3.3   1.14e+09      -4.96      0.868      0.887          1          1
 ──────────────────────────────────────────────────────────────────────────────────────────────────</code></pre><p>Note variational fitting only starts at <code>first_tuning_round</code>.  The fixed reference is used before that point.</p><h2 id="Stabilized-variational-PT"><a class="docs-heading-anchor" href="#Stabilized-variational-PT">Stabilized variational PT</a><a id="Stabilized-variational-PT-1"></a><a class="docs-heading-anchor-permalink" href="#Stabilized-variational-PT" title="Permalink"></a></h2><p><a href="https://arxiv.org/abs/2206.00080">Surjanovic et al., 2022</a> describes situations where the variational fitting can  cause catastrophic forgetting of modes.  This is remediated by using both a fixed and a variational  reference each linked to two copies of the target, which  are also swapped according to a non-reversible swapping  scheme. </p><p>Enable stabilized variational PT by adding the <code>n_chains_variational</code> option  to <code>pigeons(...)</code>:</p><pre><code class="language-julia hljs">pigeons(
     target = Pigeons.toy_turing_unid_target(100, 50),
     variational = GaussianReference(first_tuning_round = 5),
@@ -30,14 +30,14 @@ pigeons(
 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
   scans        Λ        Λ_var      time(s)    allc(B)  log(Z₁/Z₀)   min(α)     mean(α)    min(αₑ)   mean(αₑ)
 ────────── ────────── ────────── ────────── ────────── ────────── ────────── ────────── ────────── ──────────
-        2       1.67       1.52    0.00134   8.04e+05      -7.35    0.00311      0.832          1          1
-        4      0.992      0.526    0.00258   1.46e+06      -4.06      0.398       0.92          1          1
-        8       1.36       1.59    0.00383   2.75e+06      -4.48        0.3      0.845          1          1
-       16       1.76       1.48    0.00771    5.7e+06      -4.52      0.499      0.829          1          1
-       32       1.42       1.62     0.0153   1.11e+07      -4.99      0.608       0.84          1          1
-       64       1.63      0.822      0.224   8.22e+07       -4.9      0.742      0.871          1          1
-      128       1.28       1.18      0.486   1.63e+08      -4.93      0.819      0.871          1          1
-      256       1.48       1.05      0.944   3.26e+08      -5.05      0.787      0.867          1          1
-      512       1.51       1.04       1.84   6.55e+08      -5.04      0.817      0.866          1          1
- 1.02e+03        1.5       1.05       3.65   1.31e+09      -4.98      0.813      0.866          1          1
-─────────────────────────────────────────────────────────────────────────────────────────────────────────────</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../mpi/">« Distributed usage (MPI)</a><a class="docs-footer-nextpage" href="../input-overview/">Inputs overview »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 14 December 2026 18:50">Monday 14 December 2026</span>. Using Julia version 1.11.9.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+        2       1.67       1.52    0.00128   8.04e+05      -7.35    0.00311      0.832          1          1
+        4      0.992      0.526    0.00235   1.46e+06      -4.06      0.398       0.92          1          1
+        8       1.36       1.59    0.00384   2.75e+06      -4.48        0.3      0.845          1          1
+       16       1.76       1.48    0.00777    5.7e+06      -4.52      0.499      0.829          1          1
+       32       1.42       1.62      0.015   1.11e+07      -4.99      0.608       0.84          1          1
+       64       1.63      0.822      0.218   8.22e+07       -4.9      0.742      0.871          1          1
+      128       1.28       1.18      0.429   1.63e+08      -4.93      0.819      0.871          1          1
+      256       1.48       1.05       0.89   3.26e+08      -5.05      0.787      0.867          1          1
+      512       1.51       1.04       1.81   6.55e+08      -5.04      0.817      0.866          1          1
+ 1.02e+03        1.5       1.05       3.53   1.31e+09      -4.98      0.813      0.866          1          1
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../mpi/">« Distributed usage (MPI)</a><a class="docs-footer-nextpage" href="../input-overview/">Inputs overview »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 18 December 2026 14:23">Friday 18 December 2026</span>. Using Julia version 1.11.9.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

@@ -14,16 +14,16 @@ result = stepping_stone_per_chain(pt)</code></pre><pre class="documenter-example
 ────────────────────────────────────────────────────────────────────────────
   scans        Λ        time(s)    allc(B)  log(Z₁/Z₀)   min(α)     mean(α)
 ────────── ────────── ────────── ────────── ────────── ────────── ──────────
-        2      0.755   4.43e-05   1.48e+04      -1.96      0.808      0.946
-        4       1.37   4.63e-05   2.23e+04      -1.97      0.339      0.902
-        8      0.634   7.47e-05   5.28e+04      -2.37      0.844      0.955
-       16      0.836   0.000113      1e+05      -2.06      0.752       0.94
-       32       1.19   0.000175   1.35e+05      -2.34      0.828      0.915
-       64      0.937   0.000245   1.61e+05      -2.17      0.875      0.933
-      128       1.15    0.00035   1.62e+05      -2.22      0.829      0.918
-      256       1.04    0.00056   1.61e+05      -2.25      0.886      0.926
-      512       1.18   0.000974   1.61e+05      -2.29      0.894      0.916
- 1.02e+03       1.14    0.00174   1.61e+05       -2.3      0.892      0.919
+        2      0.755   2.53e-05   1.48e+04      -1.96      0.808      0.946
+        4       1.37   3.98e-05   2.23e+04      -1.97      0.339      0.902
+        8      0.634    7.1e-05   5.28e+04      -2.37      0.844      0.955
+       16      0.836    7.4e-05      1e+05      -2.06      0.752       0.94
+       32       1.19   0.000118   1.35e+05      -2.34      0.828      0.915
+       64      0.937   0.000184   1.61e+05      -2.17      0.875      0.933
+      128       1.15   0.000299   1.62e+05      -2.22      0.829      0.918
+      256       1.04   0.000503   1.61e+05      -2.25      0.886      0.926
+      512       1.18    0.00093   1.61e+05      -2.29      0.894      0.916
+ 1.02e+03       1.14    0.00171   1.61e+05       -2.3      0.892      0.919
 ────────────────────────────────────────────────────────────────────────────</code></pre><p>The returned <code>result</code> is a <code>NamedTuple</code> with two fields:</p><ul><li><code>result.betas</code>: the temperature schedule (from 0 to 1)</li><li><code>result.log_norm_constants</code>: the cumulative <span>$\log(Z_{\beta_k}/Z_0)$</span> estimates</li></ul><pre><code class="language-julia hljs">result.betas</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">15-element Vector{Float64}:
  0.0
  0.01757708771971812
@@ -96,14 +96,14 @@ savefig(myplot, &quot;logz_validation_plot.html&quot;);</code></pre><pre class="
 ──────────────────────────────────────────────────────────────────────────────────────────────────
   scans        Λ        time(s)    allc(B)  log(Z₁/Z₀)   min(α)     mean(α)    min(αₑ)   mean(αₑ)
 ────────── ────────── ────────── ────────── ────────── ────────── ────────── ────────── ──────────
-        2        3.4    0.00749   2.06e+05      -8.43     0.0619      0.883          1          1
-        4       3.08   0.000648   9.11e+04      -8.91      0.512      0.894          1          1
-        8       2.86    0.00119    1.9e+05      -8.69      0.285      0.901          1          1
-       16       2.78    0.00233   3.95e+05      -7.96      0.744      0.904          1          1
-       32        2.7    0.00447   5.55e+05      -8.49      0.737      0.907          1          1
-       64       2.81    0.00885   7.65e+05      -8.03      0.801      0.903          1          1
+        2        3.4    0.00853   2.06e+05      -8.43     0.0619      0.883          1          1
+        4       3.08   0.000639   9.11e+04      -8.91      0.512      0.894          1          1
+        8       2.86    0.00123    1.9e+05      -8.69      0.285      0.901          1          1
+       16       2.78    0.00232   3.95e+05      -7.96      0.744      0.904          1          1
+       32        2.7    0.00448   5.55e+05      -8.49      0.737      0.907          1          1
+       64       2.81    0.00882   7.65e+05      -8.03      0.801      0.903          1          1
       128       2.73     0.0179   1.03e+06      -7.95      0.868      0.906          1          1
-      256       2.77     0.0352   1.04e+06      -7.99      0.849      0.905          1          1
-      512       2.71     0.0692   1.06e+06      -8.12      0.883      0.907          1          1
+      256       2.77      0.035   1.04e+06      -7.99      0.849      0.905          1          1
+      512       2.71     0.0694   1.06e+06      -8.12      0.883      0.907          1          1
  1.02e+03       2.74      0.138   1.09e+06      -7.98       0.89      0.906          1          1
-──────────────────────────────────────────────────────────────────────────────────────────────────</code></pre><iframe src="../logz_validation_plot.html" style="height:500px;width:100%;"></iframe></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../output-mpi-postprocessing/">« MPI output</a><a class="docs-footer-nextpage" href="../checkpoints/">Checkpoints »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 14 December 2026 18:50">Monday 14 December 2026</span>. Using Julia version 1.11.9.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+──────────────────────────────────────────────────────────────────────────────────────────────────</code></pre><iframe src="../logz_validation_plot.html" style="height:500px;width:100%;"></iframe></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../output-mpi-postprocessing/">« MPI output</a><a class="docs-footer-nextpage" href="../checkpoints/">Checkpoints »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 18 December 2026 14:23">Friday 18 December 2026</span>. Using Julia version 1.11.9.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
