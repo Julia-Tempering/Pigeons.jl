@@ -63,7 +63,7 @@ nothing # hide
 ```
 
 ```@raw html
-<iframe src="../first_dim_of_each.html" style="height:500px;width:100%;"></iframe>
+<iframe src="first_dim_of_each.html" style="height:500px;width:100%;"></iframe>
 ```
 
 

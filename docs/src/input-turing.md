@@ -104,7 +104,7 @@ samples
 ```
 
 ```@raw html
-<iframe src="../turing_posterior_densities_and_traces.html" style="height:500px;width:100%;"></iframe>
+<iframe src="turing_posterior_densities_and_traces.html" style="height:500px;width:100%;"></iframe>
 ```
 
 ## Custom initialization

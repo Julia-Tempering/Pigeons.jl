@@ -3,6 +3,7 @@ using DynamicPPL
 using BridgeStan
 using Pigeons
 using Documenter
+using DocumenterVitepress
 using Documenter.Remotes: GitHub
 using DocStringExtensions
 using Plots
@@ -15,26 +16,50 @@ PlotlyJS.set_default_renderer(PlotlyJS.DOCS)
 
 DocMeta.setdocmeta!(Pigeons, :DocTestSetup, :(using Pigeons); recursive=true)
 
+# VitePress assumes every @index entry is on the current page. Route the
+# informal interfaces to their own page and match the writer's anchor IDs.
+struct PigeonsTheme <: Documenter.Plugin end
+function DocumenterVitepress.vitepress_config_transform(::PigeonsTheme, config::String)
+    interfaces = ["#Pigeons.$name" for (name, _) in Pigeons.informal_interfaces(Pigeons)]
+    return replace(config, "config(md) {" => """
+        config(md) {
+          const interfaces = new Set($interfaces)
+          // Preserve alignment in printed tables while wrapping ordinary code.
+          const fence = md.renderer.rules.fence
+          md.renderer.rules.fence = (tokens, i, ...args) => {
+            const html = fence(tokens, i, ...args)
+            return tokens[i].content.includes('────') ? '<div class="pt-table">' + html + '</div>' : html
+          }
+          const normalize = md.normalizeLink
+          md.normalizeLink = url => {
+            if (interfaces.has(url)) return '/interfaces' + url
+            if (url.startsWith('#RecipesBase.')) url = url.replace(/[()]/g, '')
+            return normalize(url)
+          }
+        """)
+end
+
 InferenceReport.headless() do
     makedocs(;
         modules=[Pigeons],
+        plugins=[PigeonsTheme()],
         authors="Miguel Biron-Lattes <miguel.biron@stat.ubc.ca>, Alexandre Bouchard-Côté <alexandre.bouchard@gmail.com>, Trevor Campbell <trevor@stat.ubc.ca>, Nikola Surjanovic <nikola.surjanovic@stat.ubc.ca>, Saifuddin Syed <saifuddin.syed@stats.ox.ac.uk>, Paul Tiede <ptiede91@gmail.com>",
         repo=GitHub("Julia-Tempering/Pigeons.jl"),
         sitename="Pigeons.jl",
-        # strict=true, # deprecated in v1.0.0. now it is the default. see https://github.com/JuliaDocs/Documenter.jl/blob/77f0bdd7c742fc7d7ed91c6b0ab6582f14e33e81/CHANGELOG.md?plain=1#L51
-        format=Documenter.HTML(;
-            prettyurls=true, # always on, avoids confusion when building locally. If needed, serve the "build" folder locally with LiveServer. #get(ENV, "CI", "false") == "true",
-            canonical="https://Julia-Tempering.github.io/Pigeons.jl",
-            edit_link="main",
-            assets=String[],
-            size_threshold = nothing # overrides default size limit for a single html file
+        format=MarkdownVitepress(;
+            repo="github.com/Julia-Tempering/Pigeons.jl",
+            deploy_url="https://pigeons.run/",
+            devbranch="main",
+            sidebar_drawer=true,
         ),
         pages=[
-            "Basic usage (local)" => "index.md",
-            "Why parallel tempering (PT)?" => "unidentifiable-example.md",
-            "Parallelization" => "parallel.md",
-            "Distributed usage (MPI)" => "mpi.md",
-            "Variational PT" => "variational.md",
+            "Home" => "index.md",
+            "Guide" => [
+                "Why parallel tempering (PT)?" => "unidentifiable-example.md",
+                "Parallelization" => "parallel.md",
+                "Distributed usage (MPI)" => "mpi.md",
+                "Variational PT" => "variational.md",
+            ],
             "Supported inputs" => [
                 "Inputs overview" => "input-overview.md",
                 "Turing.jl model" => "input-turing.md",
@@ -59,25 +84,50 @@ InferenceReport.headless() do
                 "MPI output" => "output-mpi-postprocessing.md",
                 "Log Ratio of Normalizing Constant Across the Tempering Ladder" => "logZ_per_chain.md"
             ],
-            "Checkpoints" => "checkpoints.md",
-            "Correctness checks" => "correctness.md",
-            "More on PT" => "pt.md",
-            "More on distributed PT" => "distributed.md",
-            "Interfaces" => Pigeons.informal_doc(@__DIR__, Pigeons),
-            "Reference" => "reference.md",
-            "For developers" => "developers.md",
-            "Openings" => "openings.md",
-            "About Us" => "about-us.md"
+            "Reference" => [
+                "Checkpoints" => "checkpoints.md",
+                "Correctness checks" => "correctness.md",
+                "More on PT" => "pt.md",
+                "More on distributed PT" => "distributed.md",
+                "Interfaces" => Pigeons.informal_doc(@__DIR__, Pigeons),
+                "Reference" => "reference.md",
+                "For developers" => "developers.md",
+            ],
+            "About" => [
+                "Openings" => "openings.md",
+                "About Us" => "about-us.md",
+            ]
         ],
     )
 end
 
-try
-    rm(joinpath(script_dir, "build", "results"), recursive=true) # delete `results` folder before deploying
-catch 
+# VitePress emits flat pages in a separate directory for each version.
+# Copy the standalone plots generated by @example alongside those pages.
+build = joinpath(@__DIR__, "build")
+for file in readdir(joinpath(build, ".documenter"); join=true)
+    endswith(file, ".html") || continue
+    # Plots.jl exports fixed pixel sizes, even inside a fluid iframe.
+    html = read(file, String)
+    if occursin("Plotly.newPlot", html)
+        html *= """
+        <style>body { margin: 0 } body > div { width: 100% !important; height: 100vh !important }</style>
+        <script>
+        window.addEventListener('load', () => {
+          const plot = document.querySelector('.js-plotly-plot')
+          if (!plot) return
+          const fit = () => Plotly.relayout(plot, {width: innerWidth, height: innerHeight})
+          window.addEventListener('resize', fit)
+          fit()
+        })
+        </script>
+        """
+    end
+    for i in 1:countlines(joinpath(build, "bases.txt"))
+        write(joinpath(build, string(i), basename(file)), html)
+    end
 end
 
-deploydocs(;
+DocumenterVitepress.deploydocs(;
     repo="github.com/Julia-Tempering/Pigeons.jl",
     devbranch="main",
 )

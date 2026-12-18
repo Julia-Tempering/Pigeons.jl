@@ -64,7 +64,7 @@ nothing # hide
 ```
  
 ```@raw html
-<iframe src="../logz_per_chain_plot.html" style="height:500px;width:100%;"></iframe>
+<iframe src="logz_per_chain_plot.html" style="height:500px;width:100%;"></iframe>
 ```
 
 ## Validation against analytic results
@@ -116,5 +116,5 @@ nothing # hide
 ```
  
 ```@raw html
-<iframe src="../logz_validation_plot.html" style="height:500px;width:100%;"></iframe>
+<iframe src="logz_validation_plot.html" style="height:500px;width:100%;"></iframe>
 ```
