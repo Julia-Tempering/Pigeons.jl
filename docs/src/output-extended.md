@@ -59,7 +59,7 @@ Here the ten different colours correspond to the 10 chains interpolating between
 the posterior and the prior (here a uniform distribution).
 
 ```@raw html
-<iframe src="../posterior_densities_and_traces_extended.html" style="height:500px;width:100%;"></iframe>
+<iframe src="posterior_densities_and_traces_extended.html" style="height:500px;width:100%;"></iframe>
 ```
 
 

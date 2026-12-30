@@ -92,7 +92,7 @@ nothing # hide
 ```
 
 ```@raw html
-<iframe src="../local_barrier_plot.html" style="height:500px;width:100%;"></iframe>
+<iframe src="local_barrier_plot.html" style="height:500px;width:100%;"></iframe>
 ```
 
 
@@ -113,5 +113,5 @@ nothing # hide
 ```
 
 ```@raw html
-<iframe src="../index_process_plot.html" style="height:500px;width:100%;"></iframe>
+<iframe src="index_process_plot.html" style="height:500px;width:100%;"></iframe>
 ```

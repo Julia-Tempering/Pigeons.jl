@@ -61,7 +61,7 @@ nothing # hide
 This plots the 4 components of a two-by-two Ising model:
 
 ```@raw html
-<iframe src="../posterior_densities_and_traces_ising.html" style="height:500px;width:100%;"></iframe>
+<iframe src="posterior_densities_and_traces_ising.html" style="height:500px;width:100%;"></iframe>
 ```
 
 

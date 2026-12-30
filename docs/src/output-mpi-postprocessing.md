@@ -73,7 +73,7 @@ nothing # hide
 ```
 
 ```@raw html
-<iframe src="../mpi_posterior_densities_and_traces.html" style="height:500px;width:100%;"></iframe>
+<iframe src="mpi_posterior_densities_and_traces.html" style="height:500px;width:100%;"></iframe>
 ```
 
 # Perform post-processing by loading samples from disk one at a time
@@ -116,5 +116,5 @@ nothing # hide
 ```
 
 ```@raw html
-<iframe src="../first_dim_of_each.html" style="height:500px;width:100%;"></iframe>
+<iframe src="first_dim_of_each.html" style="height:500px;width:100%;"></iframe>
 ```
